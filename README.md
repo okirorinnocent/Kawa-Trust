@@ -1,6 +1,28 @@
-# Kawa Trust — Uganda digital trust demo
+# Kawa Trust
+
+**Uganda Digital Trust Workspace**
 
 A local Flask + SQLite demonstration with six modules. **Use synthetic data only. This is not production software, a forensic system, a compliance certification, or a verification API.** The default credentials are public, and the demo has no multi-tenant authorization, rate limiting, secure deployment, or production audit controls. Never deploy it publicly or upload customer data. Every report includes: “This is a risk assessment tool, not definitive proof. Human review required.”
+
+## Run the Next.js front door
+
+From the project root:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:3000`. To connect the Next.js front door to the local Flask workspace, start Flask in another terminal and set `TRUST_PLATFORM_URL=http://127.0.0.1:5000` before starting Next.js:
+
+```bash
+# macOS/Linux
+TRUST_PLATFORM_URL=http://127.0.0.1:5000 pnpm dev
+
+# Windows PowerShell
+$env:TRUST_PLATFORM_URL="http://127.0.0.1:5000"
+pnpm dev
+```
 
 ## Files
 
