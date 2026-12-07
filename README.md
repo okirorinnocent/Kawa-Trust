@@ -25,7 +25,7 @@ project/
 └── instance/                Created on first run; local SQLite data (not committed)
 ```
 
-The existing Next.js starter files are unrelated to this Flask app.
+The Next.js app is the Vercel front door. It proxies requests to the Flask workspace when `TRUST_PLATFORM_URL` is configured; without a connected backend, it shows the module guide and a clear connection status instead of a blank screen.
 
 ## Install and run on a laptop
 
@@ -40,6 +40,12 @@ The existing Next.js starter files are unrelated to this Flask app.
 SQLite is initialized automatically under `instance/`. Stop the server with Ctrl+C. To reset all demo records, stop the server and delete `instance/trust_demo.sqlite3`. Changes are not backed up automatically.
 
 Run the focused checks with `python -m unittest discover -s tests -v`.
+
+## Vercel deployment
+
+Vercel runs the Next.js front door, not this Flask server. To use the modules on a Vercel domain, deploy the Flask app separately on a private HTTPS-capable Python host, then set the Vercel environment variable `TRUST_PLATFORM_URL` to that backend's base URL and redeploy. Requests to the Vercel site will then be proxied to Flask. If this variable is missing, the Vercel page explains that the workspace is not connected and disables module links.
+
+The included Flask server is for local demonstration only. Do not expose it publicly as-is: the credentials are shared demo credentials and it is not production hardened. Never use real customer data.
 
 ## Demonstration walkthrough
 
