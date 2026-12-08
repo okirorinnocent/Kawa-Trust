@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Trust Platform – Uganda</title>
+<style>
+:root{--g:#0b3d2e;--g2:#14664b;--gold:#e0b000;--bg:#f4f7f5;--card:#fff;--tx:#1d2a25;--mut:#66756e;--bd:#dbe4df;--red:#c62828;--amb:#e08a00;--grn:#2e7d32}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:250px;background:var(--g);color:#fff;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+nav h1{font-size:18px;margin:0 0 2px}nav small{color:#a9c9bc}
+nav a{display:block;color:#d7ebe2;text-decoration:none;padding:9px 12px;border-radius:8px;margin:3px 0;font-size:14px}
+nav a:hover{background:#14664b}nav a.on{background:var(--gold);color:#1b1b1b;font-weight:600}
+nav label{display:block;font-size:12px;color:#a9c9bc;margin-top:16px}
+nav input{width:100%;padding:7px;border-radius:6px;border:0;margin-top:4px}
+main{flex:1;padding:26px 32px;max-width:1150px;min-width:0}
+h2{margin:0 0 4px}h3{margin:22px 0 8px}.cap{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:220px}
+button{background:var(--g2);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:14px;margin:4px 6px 4px 0}
+button:hover{background:var(--g)}button.sec{background:#e5ece8;color:var(--g)}button.bad{background:var(--red)}button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password],select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:110px}label.l{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eaf1ed}.scroll{overflow-x:auto}
+.metric{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 16px}.metric b{display:block;font-size:26px}.metric span{color:var(--mut);font-size:12px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.Critical,.red{background:var(--red)}.High,.amb{background:var(--amb)}.Medium{background:#6b7b73}.grn{background:var(--grn)}
+.bar{height:12px;background:#e3eae6;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%}
+.msg{padding:10px 14px;border-radius:8px;margin:10px 0}.err{background:#fdecea;color:#8a1c1c}.warn{background:#fff4e0;color:#7a4b00}.ok{background:#e8f5e9;color:#1b5e20}.info{background:#e8f1fb;color:#18437a}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--bd);margin:14px 0}.tabs button{background:none;color:var(--mut);border-radius:8px 8px 0 0;margin:0}.tabs button.on{background:#fff;color:var(--g);font-weight:600;border:1px solid var(--bd);border-bottom-color:#fff}
+blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid var(--gold);background:#fffbea}
+pre{background:#10231c;color:#d7ebe2;padding:12px;border-radius:8px;overflow:auto;font-size:12px}
+img.ela{max-width:100%;border-radius:8px;border:1px solid var(--bd)}.hbar{display:flex;align-items:center;gap:8px;margin:3px 0}.hbar span{width:130px;font-size:12px}.hbar .bar{flex:1}
+#gate{position:fixed;inset:0;background:rgba(11,61,46,.96);display:flex;align-items:center;justify-content:center;z-index:9}#gate .card{max-width:380px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:16px}}
+</style>
+</head>
+<body>
+<div id="gate" style="display:none"><div class="card"><h2>🛡️ Digital Trust Platform</h2><p class="cap">Enter your access code.</p>
+<input type="password" id="code" placeholder="Access code" autocomplete="current-password"><button id="codeGo">Enter</button><div id="codeErr"></div></div></div>
+<nav>
+  <h1>🛡️ Digital Trust</h1><small>Trustworthy AI for Uganda</small><div style="height:14px"></div>
+  <a href="#home">🏠 Home</a><a href="#media">1 · Media Screening</a><a href="#privacy">2 · Privacy Audit</a>
+  <a href="#agent">3 · Reliable AI Agent</a><a href="#doc">4 · Document Assistant</a><a href="#luganda">5 · Luganda Assistant</a>
+  <a href="#eval">6 · AI Evaluation</a>
+  <label>Your name (audit log)</label><input id="actor" type="text" value="officer">
+  <label id="statusLine"></label>
+</nav>
+<main id="main"></main>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const main = $("#main");
+let STATUS = {}, DOC = null;
+const MAXB = 4400000;
+
+/* ---------- API ---------- */
+async function api(route, { method = "GET", json, body, query = {} } = {}) {
+  const qs = new URLSearchParams({ r: route, ...query });
+  const headers = { "X-Access-Code": sessionStorage.getItem("dtcode") || "", "X-Actor": $("#actor").value || "officer" };
+  let payload = body;
+  if (json !== undefined) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(json); }
+  const res = await fetch("/api/index?" + qs, { method: json !== undefined || body !== undefined ? "POST" : method, headers, body: payload });
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = { error: "Unexpected server response (" + res.status + ")" }; }
+  if (res.status === 401) { sessionStorage.removeItem("dtcode"); await askCode(true); return api(route, { method, json, body, query }); }
+  if (!res.ok) throw new Error(data.error || ("Error " + res.status));
+  return data;
+}
+function askCode(wrong) {
+  return new Promise(resolve => {
+    const g = $("#gate"); g.style.display = "flex"; $("#codeErr").innerHTML = wrong ? '<div class="msg err">Wrong access code.</div>' : "";
+    const go = () => { const v = $("#code").value; if (!v) return; sessionStorage.setItem("dtcode", v); g.style.display = "none"; $("#code").value = ""; resolve(); };
+    $("#codeGo").onclick = go; $("#code").onkeydown = e => { if (e.key === "Enter") go(); }; $("#code").focus();
+  });
+}
+const msg = (kind, text) => `<div class="msg ${kind}">${esc(text)}</div>`;
+function guard(fn) { return async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } }; }
+function toast(text, kind = "err") { const d = $("#flash"); if (d) { d.innerHTML = msg(kind, text); d.scrollIntoView({ block: "nearest" }); } else alert(text); }
+function table(rows, cols, pills = []) {
+  if (!rows || !rows.length) return '<p class="cap">Nothing to show.</p>';
+  return '<div class="scroll"><table><tr>' + cols.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>" + rows.map(r => "<tr>" + cols.map(c =>
+    `<td>${pills.includes(c) ? `<span class="pill ${esc(r[c])}">${esc(r[c])}</span>` : esc(r[c])}</td>`).join("") + "</tr>").join("") + "</table></div>";
+}
+const metric = (v, l) => `<div class="metric"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+function download(name, text, type = "text/plain") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+function csvParse(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; } else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(x => x.trim())).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+function tabs(names, onSel, start = 0) {
+  const box = document.createElement("div"); box.className = "tabs";
+  names.forEach((n, i) => { const b = document.createElement("button"); b.textContent = n; b.className = i === start ? "on" : "";
+    b.onclick = () => { [...box.children].forEach(c => c.classList.remove("on")); b.classList.add("on"); onSel(i); }; box.appendChild(b); });
+  return box;
+}
+
+/* ---------- router ---------- */
+const VIEWS = { home: vHome, media: vMedia, privacy: vPrivacy, agent: vAgent, doc: vDoc, luganda: vLuganda, eval: vEval };
+async function route() {
+  const k = (location.hash || "#home").slice(1); const v = VIEWS[k] || vHome;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + k));
+  main.innerHTML = '<div id="flash"></div>'; const holder = document.createElement("div"); main.appendChild(holder);
+  try { await v(holder); } catch (e) { toast(e.message); }
+}
+window.addEventListener("hashchange", route);
+(async function boot() {
+  try { STATUS = await api("status"); $("#statusLine").textContent = "Storage: " + STATUS.backend + (STATUS.gemini ? " · AI on" : " · AI off"); } catch (e) { main.innerHTML = msg("err", e.message); return; }
+  route();
+})();
+
+/* ---------- Home ---------- */
+function vHome(h) {
+  const items = [["1 · Media Screening", "Risk score 0-100 for images, audio and documents, with plain-English reasons.", "media"],
+    ["2 · Privacy Audit", "Find exposed NIN, phone, e-mail, passwords; flag excessive access; export a report.", "privacy"],
+    ["3 · Reliable AI Agent", "Reads e-mail, prepares actions, NEVER acts without human approval. Full log and rollback.", "agent"],
+    ["4 · Document Assistant", "Answers only from your PDF with page and exact quote, otherwise 'Not found in document'.", "doc"],
+    ["5 · Luganda Assistant", "Transcribe Luganda/English, classify intent, learn from human corrections.", "luganda"],
+    ["6 · AI Evaluation", "Accuracy, hallucination rate, latency, cost, recurring mistakes; v1 vs v2.", "eval"]];
+  h.innerHTML = `<h2>Digital Trust & Trustworthy AI Platform</h2><p class="cap">One system, six modules, for banks, universities, SACCOs, recruiters and government.</p>
+  <div class="row">${items.map(i => `<div class="card"><h3 style="margin-top:0"><a href="#${i[2]}" style="color:var(--g);text-decoration:none">${i[0]}</a></h3><p class="cap" style="margin:0">${i[1]}</p></div>`).join("")}</div>
+  ${msg("warn", "Honest positioning: there is no perfect deepfake detector. This platform gives a RISK ASSESSMENT to decide where human review is needed. It never says media is '100% real' or '100% fake'.")}
+  <p class="cap">Upload limit on this host: about ${STATUS.max_upload_mb} MB per file.</p>`;
+}
+
+/* ---------- 1 Media ---------- */
+function vMedia(h) {
+  h.innerHTML = `<h2>1 · Suspicious Media Screening</h2><p class="cap">Upload an image, audio file or document. You get a risk score, reasons and a recommended action.</p>
+  <div class="card"><input type="file" id="f" accept=".jpg,.jpeg,.png,.webp,.wav,.mp3,.m4a,.ogg,.flac,.pdf,.docx"><button id="go">Screen file</button>
+  <p class="cap">Images (JPG/PNG/WEBP), audio (WAV works best), documents (PDF/DOCX).</p></div><div id="out"></div>`;
+  $("#go").onclick = guard(async () => {
+    const f = $("#f").files[0]; if (!f) throw new Error("Choose a file first.");
+    if (f.size > MAXB) throw new Error("File is larger than the 4.4 MB limit on this host.");
+    $("#out").innerHTML = msg("info", "Screening…");
+    const r = await api("media", { body: f, query: { name: f.name } });
+    const cls = r.label.startsWith("High") ? "red" : r.label.startsWith("Review") ? "amb" : "grn";
+    const col = { red: "var(--red)", amb: "var(--amb)", grn: "var(--grn)" }[cls];
+    $("#out").innerHTML = `<div class="row"><div class="card"><div class="metric" style="border:0;padding:0"><b>${r.score}</b><span>Risk score (0-100)</span></div>
+      <div class="bar" style="margin:10px 0"><i style="width:${r.score}%;background:${col}"></i></div><span class="pill ${cls}">${esc(r.label)}</span></div>
+      <div class="card" style="flex:2"><h3 style="margin-top:0">Why</h3><ul>${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      ${r.ela_image ? `<div class="card"><h3 style="margin-top:0">Error-level map</h3><p class="cap">Bright areas compress differently from the rest. Natural edges also look bright.</p><img class="ela" src="${r.ela_image}"></div>` : ""}
+      <div class="card"><details><summary>Technical details</summary><pre>${esc(JSON.stringify(r.details, null, 2))}</pre></details>
+      ${r.limits ? `<p class="cap">Limits: ${esc(r.limits)}</p>` : ""}</div>${msg("info", r.disclaimer)}
+      <button class="sec" id="dl">Download assessment (JSON)</button>`;
+    $("#dl").onclick = () => { const x = { ...r }; delete x.ela_image; download("risk_" + f.name + ".json", JSON.stringify(x, null, 2), "application/json"); };
+  });
+}
+
+/* ---------- 2 Privacy ---------- */
+function vPrivacy(h) {
+  let data = null, perms = null, truncated = false;
+  const roles = Object.entries(STATUS.default_roles).map(([k, v]) => k + "=" + v).join("\n");
+  h.innerHTML = `<h2>2 · Privacy Audit Tool</h2><p class="cap">Upload a CSV sample of a database table. We find personal data, then check who can access it.</p>
+  <div class="row"><div class="card"><label class="l">Data sample (CSV)</label><input type="file" id="fd" accept=".csv"></div>
+  <div class="card"><label class="l">Permissions (CSV: user, role, resource, permission[, last_access])</label><input type="file" id="fp" accept=".csv"></div></div>
+  <button class="sec" id="sample">Use sample data + permissions</button><span id="src" class="cap"></span>
+  <details class="card"><summary>Role policy: highest data level each role needs (0 none, 1 Medium, 2 High, 3 Critical)</summary><textarea id="roles">${esc(roles)}</textarea></details>
+  <label class="l">Organisation name</label><input type="text" id="org" value="Your Organisation" style="max-width:360px"><br>
+  <button id="go">Run privacy audit</button><div id="out"></div>`;
+  const rd = async (input, set) => { const f = input.files[0]; if (!f) return; let t = await f.text();
+    if (t.length > 4000000) { t = t.slice(0, t.lastIndexOf("\n", 4000000)); truncated = true; } set(t, f.name); $("#src").textContent = " Loaded: " + f.name + (truncated ? " (truncated to 4 MB)" : ""); };
+  $("#fd").onchange = () => rd($("#fd"), (t, n) => { data = { t, n }; });
+  $("#fp").onchange = () => rd($("#fp"), t => { perms = t; });
+  $("#sample").onclick = guard(async () => { const s = await api("privacy/sample"); data = { t: s.data_csv, n: "sample_customers.csv" }; perms = s.perms_csv; $("#src").textContent = " Sample data loaded."; });
+  $("#go").onclick = guard(async () => {
+    if (!data) throw new Error("Upload a data file or use the sample.");
+    const role_cap = {}; $("#roles").value.split("\n").forEach(l => { const [k, v] = l.split("="); if (k && v !== undefined && k.trim()) role_cap[k.trim().toLowerCase()] = parseInt(v); });
+    $("#out").innerHTML = msg("info", "Scanning…");
+    const r = await api("privacy/scan", { json: { data_csv: data.t, perms_csv: perms, role_cap, filename: data.n, org: $("#org").value } });
+    const cnt = l => r.findings.filter(f => f.level === l).length;
+    $("#out").innerHTML = `<div class="row" style="margin-top:14px">${metric(r.rows.toLocaleString(), "Rows scanned")}${metric(cnt("Critical"), "Critical")}${metric(cnt("High"), "High")}${metric(cnt("Medium"), "Medium")}</div>
+    ${r.findings.some(f => f.category.includes("PLAIN TEXT")) ? msg("err", "Passwords are stored in plain text. This is a critical security failure.") : ""}
+    <h3>Where sensitive data exists</h3>${r.findings.length ? table(r.findings, ["column", "category", "level", "detection", "matches", "pct", "example"], ["level"]) : msg("ok", "No personal data patterns detected.")}
+    <h3>Who has excessive permissions</h3>${r.permission_issues === null ? '<p class="cap">Add a permissions file (or use the sample) to review access.</p>' : (r.permission_issues.length ? table(r.permission_issues, ["user", "role", "resource", "permission", "issue", "severity", "recommendation"], ["severity"]) : msg("ok", "No excessive permissions found against this policy."))}
+    ${truncated ? msg("warn", "The file was truncated to 4 MB to fit the host limit; the scan covers the first rows only.") : ""}
+    <button id="dl" style="margin-top:14px">Download Privacy Report (HTML, print to PDF)</button>`;
+    $("#dl").onclick = () => download("privacy_report.html", r.report_html, "text/html");
+  });
+}
+
+/* ---------- 3 Agent ---------- */
+const SAMPLE_EMAIL = `From: Grace Nakato <grace.nakato@example.com>
+To: support@mysacco.co.ug
+Subject: Payment not showing - LN-1001
+
+Hello, I paid UGX 250,000 on 5 Dec through mobile money for my loan LN-1001 but it is not showing
+on my account. This is urgent. My phone is 0772123456. Please help.
+Grace`;
+function vAgent(h) {
+  h.innerHTML = `<h2>3 · Reliable AI Agent: e-mail & document</h2><p class="cap">The agent reads and PREPARES actions. It never sends or changes anything until a human approves. Every step is logged and can be rolled back.</p>
+  <div id="tabs"></div><div id="pane"></div>`;
+  const pane = $("#pane"); let lastRead = null;
+  const panes = [readP, queueP, logP, sysP];
+  $("#tabs").appendChild(tabs(["1 · Read", "2 · Approval queue", "3 · Audit log & rollback", "4 · Systems (simulated)"], i => panes[i]()));
+  readP();
+  function readP() {
+    pane.innerHTML = `<div class="card"><button class="sec" id="smp">Load sample e-mail</button><label class="l">E-mail text (paste, or load a .txt/.eml file)</label>
+    <input type="file" id="ef" accept=".txt,.eml"><textarea id="et" style="min-height:190px">${esc(lastRead?.text || "")}</textarea><button id="an">Analyse and prepare actions</button></div><div id="res"></div>`;
+    $("#smp").onclick = () => { $("#et").value = SAMPLE_EMAIL; };
+    $("#ef").onchange = async () => { $("#et").value = await $("#ef").files[0].text(); };
+    $("#an").onclick = guard(async () => {
+      const text = $("#et").value; const r = await api("agent/analyse", { json: { text } }); lastRead = { text, r }; show(r);
+    });
+    if (lastRead) show(lastRead.r);
+    function show(r) {
+      const e = r.extraction;
+      $("#res").innerHTML = msg("ok", `Extraction done (${r.engine}). ${r.action_ids.length} action(s) are waiting in the Approval queue. Nothing has been sent or changed.`) +
+        (e.fraud_flags.length ? msg("err", "Possible fraud / business-email-compromise pattern detected. Verify the sender by phone.") : "") +
+        (e.has_nin || e.has_phone ? msg("warn", "Personal identifiers found in the e-mail. They are not copied into replies.") : "") +
+        `<div class="row"><div class="card"><table>${[["Sender", e.sender], ["Subject", e.subject], ["Intent", e.intent], ["References", e.refs.join(", ")], ["Amounts", e.amounts.join(", ")], ["Dates", e.dates.join(", ")], ["Urgent", e.urgent ? "yes" : "no"]].map(x => `<tr><th>${x[0]}</th><td>${esc(x[1])}</td></tr>`).join("")}</table></div>
+        <div class="card"><b>Summary</b><p>${esc(e.summary)}</p></div></div>`;
+    }
+  }
+  async function queueP() {
+    pane.innerHTML = msg("info", "Loading…"); const { actions } = await api("agent/actions", { query: { status: "pending" } });
+    if (!actions.length) { pane.innerHTML = msg("info", "No actions waiting for approval."); return; }
+    pane.innerHTML = actions.map(a => { const p = JSON.parse(a.payload); let f = "";
+      if (a.type === "reply_email") f = `<p><b>To:</b> ${esc(p.to)}</p><label class="l">Subject</label><input type="text" data-k="subject" value="${esc(p.subject)}"><label class="l">Body (editable)</label><textarea data-k="body" style="min-height:190px">${esc(p.body)}</textarea>`;
+      else if (a.type === "update_record") f = `<p>Update record <b>${esc(p.ref)}</b>, field <b>${esc(p.field)}</b></p><label class="l">New value</label><input type="text" data-k="value" value="${esc(p.value)}">`;
+      else f = `<label class="l">Task</label><input type="text" data-k="title" value="${esc(p.title)}"><p class="cap">Due: ${esc(p.due)}</p>`;
+      return `<div class="card" data-id="${a.id}"><b>#${a.id} · ${esc(a.type)}</b>${a.warning ? msg("warn", a.warning) : ""}${f}<button data-do="approve">✅ Approve & execute</button><button class="bad" data-do="reject">❌ Reject</button></div>`; }).join("");
+    pane.querySelectorAll("button[data-do]").forEach(b => b.onclick = guard(async () => {
+      const card = b.closest(".card"), id = +card.dataset.id; const edits = {}; card.querySelectorAll("[data-k]").forEach(i => edits[i.dataset.k] = i.value);
+      const r = await api("agent/" + b.dataset.do, { json: { id, edits } }); await queueP(); $("#flash").innerHTML = msg("info", `#${id}: ${r.message}`);
+    }));
+  }
+  async function logP() {
+    pane.innerHTML = msg("info", "Loading…"); const [ex, au] = await Promise.all([api("agent/actions", { query: { status: "executed" } }), api("agent/audit")]);
+    pane.innerHTML = `<h3 style="margin-top:0">Executed actions (can be rolled back)</h3>` + (ex.actions.length ? ex.actions.map(a => `<div class="card"><b>#${a.id}</b> ${esc(a.type)} · approved by ${esc(a.decided_by)} · ${esc(a.decided_ts)} <button class="sec" data-rb="${a.id}">↩ Roll back</button></div>`).join("") : '<p class="cap">Nothing executed yet.</p>') +
+      `<h3>Audit log</h3>${table(au.log, ["id", "ts", "actor", "action", "detail", "status"])}<button class="sec" id="dl">Download audit log (CSV)</button>`;
+    pane.querySelectorAll("[data-rb]").forEach(b => b.onclick = guard(async () => { const r = await api("agent/rollback", { json: { id: +b.dataset.rb } }); await logP(); $("#flash").innerHTML = msg("info", r.message); }));
+    $("#dl").onclick = () => download("agent_audit_log.csv", ["id,ts,actor,action,detail,status", ...au.log.map(r => [r.id, r.ts, r.actor, r.action, r.detail, r.status].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","))].join("\n"), "text/csv");
+  }
+  async function sysP() {
+    pane.innerHTML = msg("info", "Loading…"); const s = await api("agent/systems");
+    pane.innerHTML = `<p class="cap">A simulated back-office so you can see exactly what approvals change. Replace with real integrations later.</p><h3>Records</h3>${table(s.records, ["ref", "name", "status", "notes"])}<h3>Outbox</h3>${table(s.outbox, ["id", "ts", "to_addr", "subject", "status"])}<h3>Tasks</h3>${table(s.tasks, ["id", "title", "due", "status"])}`;
+  }
+}
+
+/* ---------- 4 Document assistant ---------- */
+function vDoc(h) {
+  h.innerHTML = `<h2>4 · Hallucination-Free Document Assistant</h2><p class="cap">Answers come ONLY from your PDF, with the page number and the exact quote. If it is not there: "Not found in document".</p>
+  <div class="card"><input type="file" id="f" accept=".pdf"><button id="up">Upload and index</button><span id="st" class="cap"></span></div><div id="ask"></div>`;
+  $("#up").onclick = guard(async () => {
+    const f = $("#f").files[0]; if (!f) throw new Error("Choose a PDF first.");
+    if (f.size > MAXB) throw new Error("PDF is larger than the 4.4 MB limit on this host.");
+    $("#st").textContent = " Reading and indexing…"; const r = await api("doc/index", { body: f, query: { name: f.name } }); DOC = { ...r, name: f.name }; $("#st").textContent = ""; askUI();
+  });
+  if (DOC) askUI();
+  function askUI() {
+    $("#ask").innerHTML = `<div class="msg ok">${esc(DOC.name)}: <b>${DOC.pages} pages</b> indexed, ${DOC.passages} searchable passages.${DOC.empty_pages ? " " + DOC.empty_pages + " page(s) have no extractable text." : ""}
+    <br><span class="cap">Page numbers are the PDF's physical page order and may differ from printed page labels.</span></div>
+    <div class="card"><label class="l">Answer mode</label><select id="mode"><option value="extractive">Extractive (zero-hallucination, no AI needed)</option>${STATUS.gemini ? '<option value="gemini">Gemini-constrained (with automated citation check)</option>' : ""}</select>
+    <div id="tb"></div><div id="pane"></div></div>`;
+    const t = tabs(["Ask a question", "Batch citation audit"], i => i ? batch() : single()); $("#tb").appendChild(t); single();
+  }
+  function single() {
+    $("#pane").innerHTML = `<input type="text" id="q" placeholder="What is the penalty for plagiarism?"><button id="go">Ask</button><div id="res"></div>`;
+    $("#q").onkeydown = e => { if (e.key === "Enter") $("#go").click(); };
+    $("#go").onclick = guard(async () => {
+      const r = await api("doc/ask", { json: { doc_id: DOC.doc_id, question: $("#q").value, mode: $("#mode").value } });
+      $("#res").innerHTML = (r.answer === "Not found in document" ? msg("warn", "Not found in document") + (r.blocked_hallucination ? msg("err", "The model's answer failed the citation check and was blocked.") : "") : msg("ok", r.answer)) +
+        r.citations.map(c => `<b>Page ${c.page}</b><blockquote>${esc(c.quote)}</blockquote>`).join("") +
+        (r.citation_check === "PASS" ? '<p class="cap">✅ Automated citation check: every quote was found verbatim on its cited page.</p>' : r.citation_check !== "n/a" ? `<p class="cap">❌ Automated citation check: ${esc(r.citation_check)}</p>` : "") +
+        (r.error ? `<p class="cap">AI unavailable, used extractive mode: ${esc(r.error.slice(0, 120))}</p>` : "") +
+        `<button class="sec" data-f="1">👍 Correct</button><button class="sec" data-f="0">👎 Wrong</button>`;
+      $("#res").querySelectorAll("[data-f]").forEach(b => b.onclick = guard(async () => { await api("doc/feedback", { json: { log_id: r.log_id, correct: b.dataset.f === "1" } }); b.textContent += " ✓ logged"; }));
+    });
+  }
+  function batch() {
+    $("#pane").innerHTML = `<label class="l">One question per line</label><textarea id="qs">What is the penalty for plagiarism?\nWho is the Vice Chancellor?</textarea><button id="go">Run citation audit</button><div id="res"></div>`;
+    $("#go").onclick = guard(async () => {
+      const rows = []; for (const q of $("#qs").value.split("\n").map(x => x.trim()).filter(Boolean)) {
+        const r = await api("doc/ask", { json: { doc_id: DOC.doc_id, question: q, mode: $("#mode").value } });
+        rows.push({ question: q, answer: r.answer.slice(0, 160), page: r.citations.map(c => c.page).join(", "), citation_check: r.citation_check }); $("#res").innerHTML = table(rows, ["question", "answer", "page", "citation_check"]);
+      }
+    });
+  }
+}
+
+/* ---------- 5 Luganda ---------- */
+function vLuganda(h) {
+  let cur = null;
+  h.innerHTML = `<h2>5 · African Language Assistant (Luganda)</h2><p class="cap">Speech-to-text and intent classification for Luganda and Luganda-English mixed text. Humans can correct results and the classifier learns from them.</p>
+  ${msg("warn", "Starter model: the training phrases were drafted by an AI and must be reviewed by a native Luganda speaker. Speech-to-text needs the server's Gemini key. Accuracy improves with your corrections.")}
+  <div class="card"><label class="l">Upload audio (WAV, MP3, M4A, OGG)</label><input type="file" id="af" accept=".wav,.mp3,.m4a,.ogg,.flac"><button class="sec" id="tr" ${STATUS.gemini ? "" : "disabled"}>Transcribe audio</button>${STATUS.gemini ? "" : '<span class="cap">(AI key not configured: type the text instead)</span>'}
+  <label class="l">Transcript / message (editable; Luganda, English or a mix)</label><textarea id="tx" style="min-height:100px"></textarea><button id="cl">Classify intent</button></div><div id="out"></div><div id="corr"></div>`;
+  $("#tr").onclick = guard(async () => {
+    const f = $("#af").files[0]; if (!f) throw new Error("Choose an audio file."); if (f.size > MAXB) throw new Error("Audio is larger than 4.4 MB.");
+    const r = await api("luganda/transcribe", { body: f, query: { mime: f.type || "audio/wav", name: f.name } }); $("#tx").value = r.text;
+  });
+  $("#cl").onclick = guard(async () => {
+    const text = $("#tx").value; const r = await api("luganda/classify", { json: { text } }); cur = { text, r };
+    $("#out").innerHTML = `<div class="row">${metric(r.intent, "Intent")}${metric(Math.round(r.confidence * 100) + "%", "Confidence")}${metric(r.language.language, "Language")}</div>
+    <p class="cap">Luganda words: ${r.language.luganda_words} · English words: ${r.language.english_words} · model: ${esc(r.model_version)}</p>
+    <p>Top 3: ${r.top3.map(t => esc(t[0]) + " (" + Math.round(t[1] * 100) + "%)").join(" · ")}</p>${r.needs_review ? msg("warn", "Low confidence: please review this one manually.") : ""}
+    <div class="card"><h3 style="margin-top:0">Human correction</h3><button class="sec" id="okb">✅ Prediction is correct</button>
+    <div class="row"><div><label class="l">Correct intent</label><select id="lab">${STATUS.intents.map(i => `<option ${i === r.intent ? "selected" : ""}>${esc(i)}</option>`).join("")}</select></div>
+    <div><label class="l">Corrected transcript (optional)</label><input type="text" id="fx"></div></div><button id="sv">💾 Save correction (improves the model)</button></div>`;
+    $("#okb").onclick = guard(async () => { const m = await api("luganda/confirm", { json: { text, intent: r.intent, model_version: r.model_version } }); toast(m.message, "ok"); });
+    $("#sv").onclick = guard(async () => { const m = await api("luganda/correct", { json: { text, predicted: r.intent, label: $("#lab").value, transcript_fix: $("#fx").value, model_version: r.model_version } }); toast(m.message, "ok"); loadCorr(); });
+  });
+  async function loadCorr() { const c = await api("luganda/corrections"); $("#corr").innerHTML = `<details class="card"><summary>Saved human corrections (${c.corrections.length})</summary>${table(c.corrections, ["ts", "text", "predicted", "label"])}</details>`; }
+  loadCorr();
+}
+
+/* ---------- 6 Evaluation ---------- */
+const LOWER = new Set(["hallucination_rate_%", "failed_%", "avg_latency_ms", "p95_latency_ms", "total_cost_usd", "cost_per_query_usd"]);
+function vEval(h) {
+  h.innerHTML = `<h2>6 · AI Evaluation Dashboard</h2><p class="cap">Track accuracy, hallucination rate, latency, cost and failures for any AI. Compare Model Version 1 vs 2.</p><div id="tb"></div><div id="pane"></div>`;
+  let S = null, mod = "All", tab = 0;
+  $("#tb").appendChild(tabs(["Overview", "Compare v1 vs v2", "Recurring mistakes", "Add data"], i => { tab = i; draw(); }));
+  load();
+  async function load() { S = await api("eval/summary", { query: { module: mod } }); draw(); }
+  function bars(k, field, color, max) { const m = max || Math.max(1, ...k.map(r => r[field] || 0)); return k.map(r => `<div class="hbar"><span>${esc(r.model_version)}</span><div class="bar"><i style="width:${Math.min(100, 100 * (r[field] || 0) / m)}%;background:${color}"></i></div><b>${r[field] ?? "n/a"}</b></div>`).join(""); }
+  function draw() {
+    const p = $("#pane"); if (tab === 3) return addP(p);
+    if (!S.kpis.length) { p.innerHTML = msg("info", "No evaluation data yet. Use 'Add data', or ask questions in Modules 4 and 5."); return; }
+    if (tab === 0) {
+      const t = S.totals; p.innerHTML = `<label class="l">System / module</label><select id="m" style="max-width:260px">${["All", ...(S.modules || [mod])].map(x => `<option ${x === mod ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+      <div class="row" style="margin-top:12px">${metric(t.queries, "Queries")}${metric(t.accuracy === null ? "n/a" : t.accuracy + "%", "Accuracy")}${metric(t.hallucination + "%", "Hallucination rate")}${metric(t.latency + " ms", "Avg latency")}${metric("$" + t.cost, "Total cost")}</div>
+      <h3>Per model version</h3>${table(S.kpis, Object.keys(S.kpis[0]))}
+      <div class="row"><div class="card"><b>Accuracy %</b>${bars(S.kpis, "accuracy_%", "var(--grn)", 100)}</div><div class="card"><b>Hallucination rate %</b>${bars(S.kpis, "hallucination_rate_%", "var(--red)", 100)}</div><div class="card"><b>Avg latency (ms)</b>${bars(S.kpis, "avg_latency_ms", "var(--g2)")}</div></div>`;
+      $("#m").onchange = e => { mod = e.target.value; load(); };
+    } else if (tab === 1) {
+      const vs = S.kpis.map(k => k.model_version);
+      if (vs.length < 2) { p.innerHTML = msg("info", "Need at least two model versions to compare. Load the demo data to see how it looks."); return; }
+      const base = v => v.replace(/[-_ ]?v\d.*$/i, ""); let i1 = 0, i2 = 1;
+      outer: for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) if (base(vs[i]) === base(vs[j])) { i1 = i; i2 = j; break outer; }
+      p.innerHTML = `<div class="row"><div><label class="l">Version 1 (baseline)</label><select id="v1">${vs.map((v, i) => `<option ${i === i1 ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+      <div><label class="l">Version 2 (new)</label><select id="v2">${vs.map((v, i) => `<option ${i === i2 ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div></div><div id="cmp"></div>`;
+      const cmp = () => { const a = S.kpis.find(k => k.model_version === $("#v1").value), b = S.kpis.find(k => k.model_version === $("#v2").value); if (a === b) { $("#cmp").innerHTML = ""; return; }
+        const rows = []; Object.keys(a).filter(k => !["model_version", "queries"].includes(k)).forEach(k => { if (a[k] === null || b[k] === null) return; const d = +(b[k] - a[k]).toFixed(5); const better = LOWER.has(k) ? d < 0 : d > 0;
+          rows.push({ metric: k, v1: a[k], v2: b[k], change: d, verdict: d === 0 ? "same" : better ? "✅ better" : "⚠️ worse" }); });
+        const wins = rows.filter(r => r.verdict.includes("better")).length;
+        $("#cmp").innerHTML = table(rows, ["metric", "v1", "v2", "change", "verdict"]) + msg("ok", `${b.model_version} is better on ${wins} of ${rows.length} metrics vs ${a.model_version}.`) + '<p class="cap">Check sample sizes before trusting small differences: with few queries, differences can be noise.</p>'; };
+      $("#v1").onchange = $("#v2").onchange = cmp; cmp();
+    } else {
+      p.innerHTML = (S.mistakes.length ? `<h3 style="margin-top:0">Most frequent error types</h3>${table(S.mistakes, ["model_version", "error_type", "count"])}<h3>Questions that keep failing</h3>${table(S.failing_questions, ["model_version", "question", "times_failed"])}<h3>Latest failed answers</h3>${table(S.latest_failed, ["ts", "model_version", "question", "answer", "error_type"])}` : msg("ok", "No failures recorded."));
+    }
+  }
+  function addP(p) {
+    p.innerHTML = `<p class="cap">Modules 4 and 5 log here automatically. You can also import results from any AI system.</p>
+    <button class="sec" id="tp">Download CSV template</button>
+    <p class="cap">Columns: model_version, question, expected, answer, (optional) correct, hallucinated, context, latency_ms, cost_usd, failed, error_type. If 'correct' is missing it is graded by word overlap with 'expected'. If 'context' is given, an answer not supported by it counts as a hallucination.</p>
+    <div class="card"><input type="file" id="f" accept=".csv"><label class="l">System name</label><input type="text" id="nm" value="external" style="max-width:260px"><button id="imp">Import</button></div>
+    <button class="sec" id="dm">Load demo data (two model versions)</button><button class="sec" id="dd">Delete demo data</button><div id="r"></div>`;
+    $("#tp").onclick = () => download("eval_template.csv", 'model_version,question,expected,answer,context,latency_ms,cost_usd\nv1,What is the late fee?,"UGX 50,000","UGX 50,000",,900,0.002\nv1,Branch hours?,8am to 5pm,9am to 6pm,,1100,0.002\n', "text/csv");
+    $("#imp").onclick = guard(async () => { const f = $("#f").files[0]; if (!f) throw new Error("Choose a CSV."); const rows = csvParse(await f.text());
+      const r = await api("eval/import", { json: { rows, module: $("#nm").value } }); $("#r").innerHTML = msg("ok", `Imported ${r.imported} rows.`); mod = "All"; S = await api("eval/summary"); });
+    $("#dm").onclick = guard(async () => { await api("eval/demo", { json: {} }); $("#r").innerHTML = msg("ok", "Demo data loaded."); S = await api("eval/summary", { query: { module: mod } }); });
+    $("#dd").onclick = guard(async () => { await api("eval/clear_demo", { json: {} }); $("#r").innerHTML = msg("ok", "Demo data deleted."); S = await api("eval/summary", { query: { module: mod } }); });
+  }
+}
+</script>
+</body>
+</html>
