@@ -1,8 +1,15 @@
+<<<<<<< HEAD
 # Digital Trust & Trustworthy AI Platform for Uganda (Vercel + Supabase)
+=======
+# Kawa Trust
+
+**Uganda Digital Trust Workspace**
+>>>>>>> 14b0b31bacff291a3709b4bf610c93a284c3d89c
 
 Static frontend (`public/index.html`) + one Python serverless function (`api/index.py`) + Supabase for data.
 Positioned everywhere as RISK ASSESSMENT, never "100% real or fake".
 
+<<<<<<< HEAD
 ## Deploy
 1. **Supabase**: SQL Editor > paste and run `supabase_schema.sql`.
    Project Settings > API: copy the **Project URL** and the **service_role** key (secret: server only, never put it in the frontend).
@@ -16,6 +23,29 @@ Positioned everywhere as RISK ASSESSMENT, never "100% real or fake".
    | `GEMINI_API_KEY` | optional: Luganda speech-to-text + LLM modes |
    | `GEMINI_MODEL` | optional, default `gemini-2.5-flash` |
 4. Deploy, open the URL, enter the access code.
+=======
+## Run the Next.js front door
+
+From the project root:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:3000`. To connect the Next.js front door to the local Flask workspace, start Flask in another terminal and set `TRUST_PLATFORM_URL=http://127.0.0.1:5000` before starting Next.js:
+
+```bash
+# macOS/Linux
+TRUST_PLATFORM_URL=http://127.0.0.1:5000 pnpm dev
+
+# Windows PowerShell
+$env:TRUST_PLATFORM_URL="http://127.0.0.1:5000"
+pnpm dev
+```
+
+## Files
+>>>>>>> 14b0b31bacff291a3709b4bf610c93a284c3d89c
 
 ## Run locally
 ```
