@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "buildCommand": null,
+  "installCommand": null,
+  "outputDirectory": "public",
   "functions": { "api/index.py": { "maxDuration": 30, "memory": 1024 } },
   "headers": [
     { "source": "/(.*)", "headers": [
